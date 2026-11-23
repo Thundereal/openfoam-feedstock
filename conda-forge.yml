@@ -1,0 +1,18 @@
+conda_build:
+  pkg_format: '2'
+# not a conda-forge feedstock: its name is on no list of theirs to validate
+# against (as freecad-rt-feedstock)
+conda_forge_output_validation: false
+github:
+  user_or_org: Thundereal
+  branch_name: main
+  tooling_branch_name: main
+provider:
+  # Linux only, as conda-forge's recipe; on GitHub Actions (as
+  # occt-feedstock: this fork has no Azure set-up).
+  linux_64: github_actions
+  linux_aarch64: None
+  linux_ppc64le: None
+  osx_64: None
+  osx_arm64: None
+  win_64: None

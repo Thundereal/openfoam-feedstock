@@ -1,0 +1,31 @@
+# Where the build resolves its tools from, and where the package is
+# labelled for. Kept here rather than only in the rendered .ci_support
+# files so that a `conda smithy rerender` cannot reset them (the same
+# arrangement as occt-feedstock and splishsplash-feedstock). Nothing this
+# builds against comes from realthunder.
+channel_sources:
+  - conda-forge
+channel_targets:
+  - realthunder main
+
+# The compiler conda-forge built v2412 with: the one the fault was found
+# and the mend proved with. A newer one is a change of its own.
+c_compiler_version:
+  - '13'
+cxx_compiler_version:
+  - '13'
+
+# What conda-forge's own build of v2412 was made against. Its recipe has
+# gone on to a build that was not published; the libraries have moved on
+# since (petsc to 3.26, scotch to 7.0.11), and v2412 is not known to build
+# against those.
+petsc:
+  - '3.23'
+scotch:
+  - 7.0.6
+ptscotch:
+  - 7.0.6
+hypre:
+  - '2.32'
+kahip:
+  - '3.18'

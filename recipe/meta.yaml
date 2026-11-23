@@ -1,0 +1,84 @@
+{% set name = "openfoam" %}
+{% set version = "2412" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  # ESI's own tarball: the archive address conda-forge's recipe names has
+  # been put behind a login.
+  url: https://dl.openfoam.com/source/v{{ version }}/OpenFOAM-v{{ version }}.tgz
+  sha256: c353930105c39b75dac7fa7cfbfc346390caa633a868130fd8c9816ef5f732cd
+  patches:
+    # T() of a temporary tensor field wrong in every other cell, and with it
+    # the viscous stress of every solver that takes it from the turbulence
+    # library. See the patch, and test/viscous.sh.
+    - 0001-no-restrict-on-list-data.patch
+
+build:
+  skip: True  # [not linux]
+  # above conda-forge's, whose package this one stands in for
+  number: 100
+  rpaths:
+    - lib/
+    - lib/sys-mpich/
+    - lib/dummy/
+
+requirements:
+  build:
+    - {{ compiler("c") }}
+    - {{ compiler("cxx") }}
+    - {{ stdlib("c") }}
+    - make
+    - cmake
+    - mpich
+  host:
+    - scotch
+    - ptscotch
+    - zoltan
+    - kahip
+    - mpich
+    - libgomp
+    - cgal
+    - fftw
+    - mpfr
+    - ncurses
+    - parmetis
+    - petsc
+    - hypre
+    - flex
+    - zlib
+  run:
+    - metis
+
+test:
+  files:
+    - test/viscous.sh
+  commands:
+    - test -f ${PREFIX}/lib/libOpenFOAM.so
+    - test -f ${PREFIX}/bin/blockMesh
+    - ${PREFIX}/bin/foamTestTutorial -full incompressible/simpleFoam/pitzDaily
+    # the same flow along each axis, serial, then under MPI
+    - bash test/viscous.sh
+    - bash test/viscous.sh 2
+
+about:
+  home: https://openfoam.com/
+  summary: OpenFOAM-{{ version }}, conda-forge's recipe with its viscous term mended
+  description: |
+    OpenFOAM is a free, open source computational fluid dynamics (CFD)
+    software package released by ESI. This is conda-forge's recipe for
+    v2412 with two things mended: T() of a temporary tensor field, which
+    its build computes wrongly in every other cell (a laminar pipe along
+    x loses a quarter too much pressure), and the place its programs look
+    for their MPI layer, without which they run serial only.
+  license: GPL-3.0-only
+  license_family: GPL
+  license_file: COPYING
+  doc_url: https://www.openfoam.com/documentation/overview
+  dev_url: https://www.openfoam.com/download/openfoam-repositories
+
+extra:
+  recipe-maintainers:
+    - realthunder
