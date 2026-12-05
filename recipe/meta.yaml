@@ -75,7 +75,7 @@ about:
     for their MPI layer, without which they run serial only.
   license: GPL-3.0-only
   license_family: GPL
-  license_file: COPYING
+  license_file: LICENSE.md
   doc_url: https://www.openfoam.com/documentation/overview
   dev_url: https://www.openfoam.com/download/openfoam-repositories
 
