@@ -1,7 +1,7 @@
 diff -ruN a/src/OpenFOAM/containers/Lists/List/UList.H b/src/OpenFOAM/containers/Lists/List/UList.H
---- a/src/OpenFOAM/containers/Lists/List/UList.H	2026-11-23 19:51:32.709121106 +0800
-+++ b/src/OpenFOAM/containers/Lists/List/UList.H	2026-11-23 19:51:32.730375635 +0800
-@@ -96,7 +96,14 @@
+--- a/src/OpenFOAM/containers/Lists/List/UList.H	2026-12-05 21:32:14.591156918 +0800
++++ b/src/OpenFOAM/containers/Lists/List/UList.H	2026-12-05 21:32:26.584618980 +0800
+@@ -99,7 +99,14 @@
          label size_;
  
          //- Vector of values of type T
@@ -17,16 +17,16 @@ diff -ruN a/src/OpenFOAM/containers/Lists/List/UList.H b/src/OpenFOAM/containers
  
  
  protected:
-@@ -238,7 +245,7 @@
+@@ -248,7 +255,7 @@
          inline constexpr UList() noexcept;
  
          //- Construct from components
--        inline UList(T* __restrict__ v, const label len) noexcept;
-+        inline UList(T* v, const label len) noexcept;
+-        inline constexpr UList(T* __restrict__ ptr, label len) noexcept;
++        inline constexpr UList(T* ptr, label len) noexcept;
  
- 
-     // Member Functions
-@@ -369,7 +376,7 @@
+         //- Move construct from a SubList, shallow copy
+         UList(SubList<T>&&) noexcept;
+@@ -382,7 +389,7 @@
      // Copy
  
          //- Copy the pointer and size
@@ -36,18 +36,18 @@ diff -ruN a/src/OpenFOAM/containers/Lists/List/UList.H b/src/OpenFOAM/containers
          //- Copy nullptr and zero size
          inline void shallowCopy(std::nullptr_t) noexcept;
 diff -ruN a/src/OpenFOAM/containers/Lists/List/UListI.H b/src/OpenFOAM/containers/Lists/List/UListI.H
---- a/src/OpenFOAM/containers/Lists/List/UListI.H	2026-11-23 19:51:32.713413784 +0800
-+++ b/src/OpenFOAM/containers/Lists/List/UListI.H	2026-11-23 19:51:32.714381606 +0800
+--- a/src/OpenFOAM/containers/Lists/List/UListI.H	2026-12-05 21:32:14.595227434 +0800
++++ b/src/OpenFOAM/containers/Lists/List/UListI.H	2026-12-05 21:32:26.584788061 +0800
 @@ -40,7 +40,7 @@
  
  
  template<class T>
--inline Foam::UList<T>::UList(T* __restrict__ v, const label len) noexcept
-+inline Foam::UList<T>::UList(T* v, const label len) noexcept
+-inline constexpr Foam::UList<T>::UList(T* __restrict__ ptr, label len) noexcept
++inline constexpr Foam::UList<T>::UList(T* ptr, label len) noexcept
  :
      size_(len),
-     v_(v)
-@@ -314,7 +314,7 @@
+     v_(ptr)
+@@ -316,7 +316,7 @@
  template<class T>
  inline void Foam::UList<T>::shallowCopy
  (
@@ -57,8 +57,8 @@ diff -ruN a/src/OpenFOAM/containers/Lists/List/UListI.H b/src/OpenFOAM/container
  ) noexcept
  {
 diff -ruN a/src/OpenFOAM/fields/Fields/Field/ListLoopM.H b/src/OpenFOAM/fields/Fields/Field/ListLoopM.H
---- a/src/OpenFOAM/fields/Fields/Field/ListLoopM.H	2026-11-23 19:51:32.718164055 +0800
-+++ b/src/OpenFOAM/fields/Fields/Field/ListLoopM.H	2026-11-23 19:51:32.719235974 +0800
+--- a/src/OpenFOAM/fields/Fields/Field/ListLoopM.H	2026-12-05 21:32:14.599805906 +0800
++++ b/src/OpenFOAM/fields/Fields/Field/ListLoopM.H	2026-12-05 21:32:26.584841522 +0800
 @@ -37,11 +37,11 @@
  
  // Initial non-const access to list

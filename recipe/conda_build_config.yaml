@@ -9,7 +9,8 @@ channel_targets:
   - realthunder main
 
 # The compiler conda-forge built v2412 with: the one the fault was found
-# and the mend proved with. A newer one is a change of its own.
+# and the mend proved with, kept for v2606. A newer one is a change of its
+# own.
 c_compiler_version:
   - '13'
 cxx_compiler_version:
@@ -18,7 +19,7 @@ cxx_compiler_version:
 # What conda-forge's own build of v2412 was made against. Its recipe has
 # gone on to a build that was not published; the libraries have moved on
 # since (petsc to 3.26, scotch to 7.0.11), and v2412 is not known to build
-# against those.
+# against those. Kept for v2606's first build: one change at a time.
 petsc:
   - '3.23'
 scotch:

@@ -1,5 +1,5 @@
 {% set name = "openfoam" %}
-{% set version = "2412" %}
+{% set version = "2606" %}
 
 package:
   name: {{ name|lower }}
@@ -9,7 +9,7 @@ source:
   # ESI's own tarball: the archive address conda-forge's recipe names has
   # been put behind a login.
   url: https://dl.openfoam.com/source/v{{ version }}/OpenFOAM-v{{ version }}.tgz
-  sha256: c353930105c39b75dac7fa7cfbfc346390caa633a868130fd8c9816ef5f732cd
+  sha256: 2a1310e3ed192cc4c521e1d22dcc176f57bec61160c878dc4348f21d6672294d
   patches:
     # T() of a temporary tensor field wrong in every other cell, and with it
     # the viscous stress of every solver that takes it from the turbulence
@@ -69,7 +69,7 @@ about:
   description: |
     OpenFOAM is a free, open source computational fluid dynamics (CFD)
     software package released by ESI. This is conda-forge's recipe for
-    v2412 with two things mended: T() of a temporary tensor field, which
+    v2412, built for v2606, with two things mended: T() of a temporary tensor field, which
     its build computes wrongly in every other cell (a laminar pipe along
     x loses a quarter too much pressure), and the place its programs look
     for their MPI layer, without which they run serial only.
