@@ -53,9 +53,13 @@ sed -i 's/^fftw_version=.*/fftw_version=fftw-system/g' ${CONFIGSHDIR}/FFTW
 sed -i 's/^export FFTW_ARCH_PATH=.*/export FFTW_ARCH_PATH=${PREFIX}/g' ${CONFIGSHDIR}/FFTW
 
 #
-echo "cFLAGS += ${CFLAGS}" >> "${FOAM_DIR_NAME}/wmake/rules/linux64Gcc/c"
-echo "c++FLAGS += ${CXXFLAGS}" >> "${FOAM_DIR_NAME}/wmake/rules/linux64Gcc/c++"
-echo "c++FLAGS += -L ${FOAM_LIBBIN} ${LDFLAGS}" >> "${FOAM_DIR_NAME}/wmake/rules/linux64Gcc/c++"
+# the rules of the machine's own architecture, as etc/bashrc set it above:
+# linux64Gcc on x86_64, linuxARM64Gcc on aarch64
+RULES="${FOAM_DIR_NAME}/wmake/rules/${WM_ARCH}${WM_COMPILER}"
+test -d "${RULES}"
+echo "cFLAGS += ${CFLAGS}" >> "${RULES}/c"
+echo "c++FLAGS += ${CXXFLAGS}" >> "${RULES}/c++"
+echo "c++FLAGS += -L ${FOAM_LIBBIN} ${LDFLAGS}" >> "${RULES}/c++"
 
 # remove Allwmake falsely sets the headers to the system
 rm "${FOAM_DIR_NAME}/applications/utilities/mesh/manipulation/setSet/Allwmake"
@@ -100,7 +104,12 @@ DEACTIVATE_DIR="${PREFIX}/etc/conda/deactivate.d"
 mkdir -p "${ACTIVATE_DIR}"
 mkdir -p "${DEACTIVATE_DIR}"
 
-cp "${RECIPE_DIR}/openfoam_activate.sh" "${ACTIVATE_DIR}/openfoam_activate.sh"
+# the activation names the build's own architecture (linux64 on x86_64,
+# where the file is installed unchanged; linuxARM64 on aarch64)
+sed -e "s/^export WM_ARCH=linux64\$/export WM_ARCH=${WM_ARCH}/" \
+    -e "s/^export WM_OPTIONS=linux64/export WM_OPTIONS=${WM_ARCH}/" \
+    "${RECIPE_DIR}/openfoam_activate.sh" > "${ACTIVATE_DIR}/openfoam_activate.sh"
+grep -q "^export WM_ARCH=${WM_ARCH}\$" "${ACTIVATE_DIR}/openfoam_activate.sh"
 cp "${RECIPE_DIR}/openfoam_deactivate.sh" "${DEACTIVATE_DIR}/openfoam_deactivate.sh"
 
 # The programs look for the MPI layer (libPstream) in lib/sys-mpich -- the

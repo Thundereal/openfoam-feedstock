@@ -11,7 +11,8 @@ provider:
   # Linux only, as conda-forge's recipe; on GitHub Actions (as
   # occt-feedstock: this fork has no Azure set-up).
   linux_64: github_actions
-  linux_aarch64: None
+  # on GitHub's own ARM runners, natively (2026-12-06)
+  linux_aarch64: github_actions
   linux_ppc64le: None
   osx_64: None
   osx_arm64: None
