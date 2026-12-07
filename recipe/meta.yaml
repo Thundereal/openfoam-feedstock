@@ -63,11 +63,16 @@ outputs:
       - lib/**
       - etc/**
       - platforms/**
+    # the build's own requirements in full: the output named as the package
+    # is built with these, not the top-level ones
     requirements:
       build:
         - {{ compiler("c") }}
         - {{ compiler("cxx") }}
         - {{ stdlib("c") }}
+        - make
+        - cmake
+        - mpich
       host:
         - scotch
         - ptscotch
@@ -82,6 +87,7 @@ outputs:
         - parmetis
         - petsc
         - hypre
+        - flex
         - zlib
       run:
         - metis
