@@ -18,8 +18,9 @@ source:
 
 build:
   skip: True  # [not linux]
-  # above conda-forge's, whose package this one stands in for
-  number: 100
+  # above conda-forge's, whose package this one stands in for; 101: split
+  # into openfoam (what runs) and openfoam-dev (headers, wmake, tutorials)
+  number: 101
   rpaths:
     - lib/
     - lib/sys-mpich/
@@ -52,16 +53,66 @@ requirements:
   run:
     - metis
 
-test:
-  files:
-    - test/viscous.sh
-  commands:
-    - test -f ${PREFIX}/lib/libOpenFOAM.so
-    - test -f ${PREFIX}/bin/blockMesh
-    - ${PREFIX}/bin/foamTestTutorial -full incompressible/simpleFoam/pitzDaily
-    # the same flow along each axis, serial, then under MPI
-    - bash test/viscous.sh
-    - bash test/viscous.sh 2
+outputs:
+  # What runs: the programs, the libraries, etc/ (the dictionaries every
+  # case reads, the activation). What a user of the programs needs, and all
+  # the fluid workbench uses.
+  - name: openfoam
+    files:
+      - bin/**
+      - lib/**
+      - etc/**
+      - platforms/**
+    requirements:
+      build:
+        - {{ compiler("c") }}
+        - {{ compiler("cxx") }}
+        - {{ stdlib("c") }}
+      host:
+        - scotch
+        - ptscotch
+        - zoltan
+        - kahip
+        - mpich
+        - libgomp
+        - cgal
+        - fftw
+        - mpfr
+        - ncurses
+        - parmetis
+        - petsc
+        - hypre
+        - zlib
+      run:
+        - metis
+    test:
+      files:
+        - test/viscous.sh
+      commands:
+        - test -f ${PREFIX}/lib/libOpenFOAM.so
+        - test -f ${PREFIX}/bin/blockMesh
+        - test -f ${PREFIX}/etc/conda/activate.d/openfoam_activate.sh
+        # none of what openfoam-dev holds
+        - test ! -e ${PREFIX}/include/OpenFOAM-{{ version }}
+        - test ! -e ${PREFIX}/tutorials
+        - test ! -e ${PREFIX}/wmake
+        # the same flow along each axis, serial, then under MPI
+        - bash test/viscous.sh
+        - bash test/viscous.sh 2
+
+  # What compiling against OpenFOAM needs, and its tutorials.
+  - name: openfoam-dev
+    files:
+      - include/**
+      - tutorials/**
+      - wmake/**
+    requirements:
+      run:
+        - {{ pin_subpackage("openfoam", exact=True) }}
+    test:
+      commands:
+        - test -d ${PREFIX}/include/OpenFOAM-{{ version }}
+        - ${PREFIX}/bin/foamTestTutorial -full incompressible/simpleFoam/pitzDaily
 
 about:
   home: https://openfoam.com/
