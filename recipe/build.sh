@@ -122,3 +122,12 @@ for d in "${PREFIX}"/lib/mpich-*; do
         ln -s "$(basename "$d")" "${PREFIX}/lib/sys-mpich"
     fi
 done
+
+# openfoam-dev's part -- the headers, the tutorials, wmake -- out of the
+# prefix: the openfoam package is what the build leaves there, and
+# openfoam-dev's script (install_dev.sh) puts these back for that package.
+DEV_STAGE="${SRC_DIR}/dev-stage"
+mkdir -p "${DEV_STAGE}/include"
+mv "${PREFIX}/include/OpenFOAM-${PKG_VERSION}" "${DEV_STAGE}/include/"
+mv "${PREFIX}/tutorials" "${DEV_STAGE}/"
+mv "${PREFIX}/wmake" "${DEV_STAGE}/"

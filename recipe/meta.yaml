@@ -58,7 +58,13 @@ requirements:
 test:
   files:
     - test/viscous.sh
+    - test/own_files.py
+  requires:
+    # for the check of the package's own file list only; not a dependency
+    - python
   commands:
+    # nothing of another package's in it, nor openfoam-dev's
+    - python test/own_files.py
     - test -f ${PREFIX}/lib/libOpenFOAM.so
     - test -f ${PREFIX}/bin/blockMesh
     - test -f ${PREFIX}/etc/conda/activate.d/openfoam_activate.sh
@@ -73,13 +79,11 @@ test:
 outputs:
   # What runs: the programs, the libraries, etc/ (the dictionaries every
   # case reads, the activation). What a user of the programs needs, and all
-  # the fluid workbench uses.
+  # the fluid workbench uses. No files: and no script: -- an output named as
+  # the package then gets the files the build added and nothing else (a
+  # glob such as lib/** would take the host dependencies' files as well);
+  # build.sh moves openfoam-dev's out of the prefix first.
   - name: openfoam
-    files:
-      - bin/**
-      - lib/**
-      - etc/**
-      - platforms/**
     # the build's own requirements in full: the output named as the package
     # is built with these, not the top-level ones
     requirements:
@@ -109,12 +113,10 @@ outputs:
       run:
         - metis
 
-  # What compiling against OpenFOAM needs, and its tutorials.
+  # What compiling against OpenFOAM needs, and its tutorials: what build.sh
+  # set aside, put back by its own script (it gets what that script adds).
   - name: openfoam-dev
-    files:
-      - include/**
-      - tutorials/**
-      - wmake/**
+    script: install_dev.sh
     requirements:
       run:
         - {{ pin_subpackage("openfoam", exact=True) }}
