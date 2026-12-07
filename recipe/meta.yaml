@@ -53,6 +53,23 @@ requirements:
   run:
     - metis
 
+# openfoam's own test: the output named as the package is tested by the
+# top-level test, not by one under its output (conda-build)
+test:
+  files:
+    - test/viscous.sh
+  commands:
+    - test -f ${PREFIX}/lib/libOpenFOAM.so
+    - test -f ${PREFIX}/bin/blockMesh
+    - test -f ${PREFIX}/etc/conda/activate.d/openfoam_activate.sh
+    # none of what openfoam-dev holds
+    - test ! -e ${PREFIX}/include/OpenFOAM-{{ version }}
+    - test ! -e ${PREFIX}/tutorials
+    - test ! -e ${PREFIX}/wmake
+    # the same flow along each axis, serial, then under MPI
+    - bash test/viscous.sh
+    - bash test/viscous.sh 2
+
 outputs:
   # What runs: the programs, the libraries, etc/ (the dictionaries every
   # case reads, the activation). What a user of the programs needs, and all
@@ -91,20 +108,6 @@ outputs:
         - zlib
       run:
         - metis
-    test:
-      files:
-        - test/viscous.sh
-      commands:
-        - test -f ${PREFIX}/lib/libOpenFOAM.so
-        - test -f ${PREFIX}/bin/blockMesh
-        - test -f ${PREFIX}/etc/conda/activate.d/openfoam_activate.sh
-        # none of what openfoam-dev holds
-        - test ! -e ${PREFIX}/include/OpenFOAM-{{ version }}
-        - test ! -e ${PREFIX}/tutorials
-        - test ! -e ${PREFIX}/wmake
-        # the same flow along each axis, serial, then under MPI
-        - bash test/viscous.sh
-        - bash test/viscous.sh 2
 
   # What compiling against OpenFOAM needs, and its tutorials.
   - name: openfoam-dev
