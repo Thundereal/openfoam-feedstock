@@ -21,6 +21,11 @@ build:
   # above conda-forge's, whose package this one stands in for; 101: split
   # into openfoam (what runs) and openfoam-dev (headers, wmake, tutorials)
   number: 101
+  # no byte code: conda-build would compile OpenFOAM's few .py files with
+  # whatever Python the dependencies brought (3.15 on x86_64), so the
+  # platforms shipped different names. The outputs take this section whole.
+  skip_compile_pyc:
+    - "*"
   rpaths:
     - lib/
     - lib/sys-mpich/

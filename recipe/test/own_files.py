@@ -30,4 +30,11 @@ bad = [f for f in files if foreign.match(f) or (f.startswith("etc/conda/") and f
 if bad:
     print("\n".join(bad[:5]))
     sys.exit("%d files of another package, or of openfoam-dev, in openfoam" % len(bad))
-print("OK: none of another package's files, nor openfoam-dev's")
+# No byte code: conda-build compiles a package's .py with the build's own
+# Python (x86_64 had 3.15 from the dependencies, ARM another), so the two
+# platforms shipped different names; skip_compile_pyc keeps it out.
+pyc = [f for f in files if f.endswith(".pyc")]
+if pyc:
+    print("\n".join(pyc[:5]))
+    sys.exit("%d .pyc files in openfoam" % len(pyc))
+print("OK: none of another package's files, nor openfoam-dev's, nor byte code")
